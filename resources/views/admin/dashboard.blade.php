@@ -18,7 +18,7 @@
             </section>
             <section class="admin-stat-card">
                 <span class="admin-stat-icon" aria-hidden="true">♿</span>
-                <p>People registry</p>
+                <p>Recipients</p>
                 <strong>{{ number_format($personCount) }}</strong>
                 <small>{{ $importedCount === 0 ? 'No legacy records imported yet' : number_format($importedCount).' historical rows imported' }}</small>
             </section>

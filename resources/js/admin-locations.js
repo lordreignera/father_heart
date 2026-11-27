@@ -13,8 +13,20 @@ document.querySelectorAll('[data-dialog-open]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
         const dialog = document.querySelector(trigger.dataset.dialogOpen);
         if (dialog instanceof HTMLDialogElement) {
+            if (trigger.dataset.districtId || trigger.dataset.districtName) {
+                const district = dialog.querySelector('[name="district_id"]');
+                const search = dialog.querySelector('[data-district-search]');
+                if (district && trigger.dataset.districtId) {
+                    district.value = trigger.dataset.districtId;
+                    district.dispatchEvent(new Event('change'));
+                }
+                if (search && trigger.dataset.districtName) {
+                    search.value = trigger.dataset.districtName;
+                    search.dispatchEvent(new Event('input'));
+                }
+            }
             dialog.showModal();
-            dialog.dispatchEvent(new Event('admin:opened'));
+            dialog.dispatchEvent(new CustomEvent('admin:opened', { detail: { tab: trigger.dataset.dialogTab } }));
         }
     });
 });
@@ -29,6 +41,41 @@ document.querySelectorAll('.admin-dialog').forEach((dialog) => {
     });
     dialog.addEventListener('click', (event) => {
         if (event.target === dialog) dialog.close();
+    });
+});
+
+document.querySelectorAll('.admin-person-view-dialog').forEach((dialog) => {
+    const tabs = [...dialog.querySelectorAll('[data-person-view-tab]')];
+    const panels = [...dialog.querySelectorAll('[data-person-view-panel]')];
+    if (!tabs.length) return;
+
+    const activateTab = (selected, moveFocus = false) => {
+        tabs.forEach((tab) => {
+            const active = tab === selected;
+            tab.setAttribute('aria-selected', String(active));
+            tab.tabIndex = active ? 0 : -1;
+        });
+        panels.forEach((panel) => { panel.hidden = panel.dataset.personViewPanel !== selected.dataset.personViewTab; });
+        if (moveFocus) selected.focus();
+    };
+
+    dialog.classList.add('tabs-ready');
+    activateTab(tabs[0]);
+    dialog.addEventListener('admin:opened', (event) => {
+        activateTab(tabs.find((tab) => tab.dataset.personViewTab === event.detail?.tab) || tabs[0]);
+    });
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab));
+        tab.addEventListener('keydown', (event) => {
+            let next = index;
+            if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+            else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = tabs.length - 1;
+            else return;
+            event.preventDefault();
+            activateTab(tabs[next], true);
+        });
     });
 });
 

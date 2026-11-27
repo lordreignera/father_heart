@@ -7,7 +7,7 @@
 </dialog>
 @can('route-admin-distributions-destroy')<dialog class="admin-dialog" id="event-delete-{{ $event->id }}" aria-labelledby="event-delete-title-{{ $event->id }}">
     <div class="admin-dialog-head"><div><p class="admin-eyebrow">Distribution event</p><h2 id="event-delete-title-{{ $event->id }}">Delete event?</h2><p>Review the event before deleting it.</p></div><button type="button" class="admin-dialog-close" data-dialog-close aria-label="Close dialog">&times;</button></div>
-    <div class="admin-person-delete-note"><strong>{{ $event->name }}</strong><p>@if($event->assessments_count || $event->legacy_table) This event has linked assessments or a historical source and cannot be deleted. @else This event will be permanently deleted. @endif</p></div>
-    <div class="admin-dialog-actions"><button class="admin-secondary-button" type="button" data-dialog-close>Cancel</button>@if(! $event->assessments_count && ! $event->legacy_table)<form method="POST" action="{{ route('admin.distributions.destroy', $event) }}">@csrf @method('DELETE')<button class="admin-person-delete-confirm" type="submit">Delete event</button></form>@endif</div>
+    <div class="admin-person-delete-note"><strong>{{ $event->name }}</strong><p>@if($event->assessments_count || $event->recipients_count || $event->legacy_table) This event has linked recipients, assessments or a historical source and cannot be deleted. @else This event will be permanently deleted. @endif</p></div>
+    <div class="admin-dialog-actions"><button class="admin-secondary-button" type="button" data-dialog-close>Cancel</button>@if(! $event->assessments_count && ! $event->recipients_count && ! $event->legacy_table)<form method="POST" action="{{ route('admin.distributions.destroy', $event) }}">@csrf @method('DELETE')<button class="admin-person-delete-confirm" type="submit">Delete event</button></form>@endif</div>
 </dialog>
 @endcan

@@ -1,4 +1,4 @@
-<meta name="theme-color" content="#3b2b23">
+<meta name="theme-color" content="#171717">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Father's Heart">
 <meta name="app-service-worker" content="{{ asset('service-worker.js') }}">

@@ -217,7 +217,7 @@ class AdminIntakeTest extends TestCase
         $this->actingAs($user)->get(route('admin.subcounties.index'))->assertOk()->assertSee('Test Subcounty');
         $this->actingAs($user)->get(route('admin.people.index'))->assertOk()->assertSee('Test Recipient');
         $this->actingAs($user)->get(route('admin.assessments.create', ['person_id' => $person->id]))
-            ->assertOk()->assertSee('Recipient intake questionnaire')
+            ->assertOk()->assertSee('First assessment')
             ->assertSee('data-assessment-form', false)
             ->assertSee('Step by step')->assertSee('Full form')
             ->assertSee('4. Personal story and hopes')

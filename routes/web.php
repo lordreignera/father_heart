@@ -93,7 +93,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
             Route::resource('districts', DistrictController::class)->except('show');
             Route::resource('subcounties', SubcountyController::class)->except('show');
             Route::get('people/export', [PersonController::class, 'export'])->name('people.export');
+            Route::post('people/{person}/distributions', [PersonController::class, 'attachDistribution'])->name('people.distributions.store');
+            Route::put('people/{person}/assessment-rating', [PersonController::class, 'rateAssessment'])->name('people.assessment-rating.update');
+            Route::delete('people/{person}/distributions/{event}', [PersonController::class, 'detachDistribution'])->name('people.distributions.destroy');
             Route::resource('people', PersonController::class);
+            Route::post('assessments/{assessment}/verify-historical', [AssessmentController::class, 'verifyHistorical'])->name('assessments.verify-historical');
             Route::resource('assessments', AssessmentController::class)->except('destroy');
             Route::get('assessment-photos/{photo}', [AssessmentController::class, 'photo'])->name('assessment-photos.show');
             Route::get('assessments/{assessment}/historical-photo/{kind}', [AssessmentController::class, 'legacyPhoto'])->name('assessments.legacy-photo');
@@ -126,6 +130,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
             Route::put('therapy/catalogues/{catalogue}/{entry}', [TherapyCatalogueController::class, 'update'])->name('therapy.catalogues.update');
         });
         Route::middleware([])->group(function () {
+            Route::post('distributions/{distribution}/verify-historical', [DistributionEventController::class, 'verifyHistorical'])->name('distributions.verify-historical');
             Route::resource('distributions', DistributionEventController::class);
         });
         Route::middleware([])->group(function () {

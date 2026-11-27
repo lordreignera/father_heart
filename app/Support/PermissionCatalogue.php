@@ -25,7 +25,7 @@ class PermissionCatalogue
     {
         $prefixes = [
             'Children’s therapy' => ['route-admin-therapy-'],
-            'People' => ['route-admin-people-'],
+            'Recipients' => ['route-admin-people-'],
             'Assessments & consent' => ['route-admin-assessments-', 'route-admin-assessment-photos-', 'route-admin-media-consents-'],
             'Distributions' => ['route-admin-distributions-', 'route-admin-historical-events'],
             'Inventory' => ['route-admin-inventory-'],
@@ -48,6 +48,9 @@ class PermissionCatalogue
     {
         if (isset(self::DEFINITIONS[$name])) return self::DEFINITIONS[$name][1];
         if ($name === 'route-admin-location-options-subcounties') return 'Lets staff load subcounty options; it is also available when an authorized form needs it.';
+        if ($name === 'route-admin-people-distributions-store') return 'Allows linking a recipient directly to a distribution event without creating an assessment.';
+        if ($name === 'route-admin-people-distributions-destroy') return 'Allows removing a recipient from an event when no assessment uses that event.';
+        if ($name === 'route-admin-distributions-verify-historical') return 'Allows validating all pending historical assessments in one distribution after reviewing their source records.';
         if (! str_starts_with($name, 'route-admin-')) return 'A custom permission only grants access where the system explicitly checks it.';
 
         $description = match (true) {
@@ -95,6 +98,9 @@ class PermissionCatalogue
             'route-admin-historical-team-account' => 'Create an account for a historical team member',
             'route-admin-historical-team-link' => 'Link a historical team member to an account',
             'route-admin-historical-team-password' => 'Reset a historical team member’s password',
+            'route-admin-people-distributions-store' => 'Link recipients to distribution events',
+            'route-admin-people-distributions-destroy' => 'Remove recipients from distribution events',
+            'route-admin-distributions-verify-historical' => 'Validate old records in a distribution',
             'route-admin-registration-requests-approve' => 'Approve staff registration requests',
             'route-admin-registration-requests-reject' => 'Reject staff registration requests',
         ];
@@ -117,7 +123,7 @@ class PermissionCatalogue
             'route-admin-distributions-' => ['distribution events', 'distribution event'],
             'route-admin-districts-' => ['districts', 'district'],
             'route-admin-subcounties-' => ['subcounties', 'subcounty'],
-            'route-admin-people-' => ['people', 'person'],
+            'route-admin-people-' => ['recipients', 'recipient'],
             'route-admin-users-' => ['staff accounts', 'staff account'],
             'route-admin-roles-' => ['roles', 'role'],
             'route-admin-permissions-' => ['permissions', 'permission'],

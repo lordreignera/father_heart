@@ -1,5 +1,5 @@
 <x-admin-layout title="Testimony videos"><div class="admin-content">
-    <div class="admin-page-heading"><div><p class="admin-eyebrow">People &amp; care</p><h1>Testimony videos</h1><p>Upload and review testimony recordings in the private staff workspace.</p></div>@can('route-admin-testimonies-store')<button type="button" class="admin-primary-link" data-dialog-open="#testimony-create">Upload video</button>@endcan</div>
+    <div class="admin-page-heading"><div><p class="admin-eyebrow">Recipients</p><h1>Testimony videos</h1><p>Upload and review testimony recordings in the private staff workspace.</p></div>@can('route-admin-testimonies-store')<button type="button" class="admin-primary-link" data-dialog-open="#testimony-create">Upload video</button>@endcan</div>
     <p class="admin-help">Videos are private and are not published on the website. Before any external sharing, verify the appropriate signed consent and guardian permission where applicable. This page does not establish consent.</p>
     @if(session('status'))<p class="admin-notice" role="status">{{ session('status') }}</p>@endif
     @if($errors->any() && old('_modal') !== 'testimony-create')<div class="admin-error" role="alert">{{ $errors->first() }}</div>@endif

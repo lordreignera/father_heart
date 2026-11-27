@@ -10,23 +10,61 @@ if (serviceWorkerUrl && 'serviceWorker' in navigator && window.isSecureContext) 
 
 let installPrompt;
 const installButton = document.querySelector('[data-install-app]');
+const installDialog = document.querySelector('[data-install-dialog]');
+const installedDisplay = window.matchMedia('(display-mode: standalone)');
+const isInstalled = () => installedDisplay.matches || window.navigator.standalone === true;
+const updateInstallButton = () => {
+    if (installButton) installButton.hidden = isInstalled();
+};
+const showInstallHelp = () => {
+    if (!(installDialog instanceof HTMLDialogElement)) return;
+    const isApplePhone = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    installDialog.querySelector('[data-install-ios]').hidden = !isApplePhone;
+    installDialog.querySelector('[data-install-android]').hidden = !isAndroid;
+    installDialog.querySelector('[data-install-other]').hidden = isApplePhone || isAndroid;
+
+    const connection = installDialog.querySelector('[data-install-connection]');
+    if (['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+        connection.textContent = 'This local address only works on the device running the server. Open the hosted HTTPS site on your phone to install it.';
+        connection.hidden = false;
+    } else if (!window.isSecureContext) {
+        connection.textContent = 'Open this site through HTTPS on your phone for a reliable, secure installation.';
+        connection.hidden = false;
+    } else {
+        connection.hidden = true;
+    }
+    if (!installDialog.open) installDialog.showModal();
+};
+updateInstallButton();
 window.addEventListener('beforeinstallprompt', (event) => {
     if (!installButton) return;
     event.preventDefault();
     installPrompt = event;
-    installButton.hidden = false;
+    updateInstallButton();
 });
 installButton?.addEventListener('click', async () => {
-    if (!installPrompt) return;
+    if (!installPrompt) {
+        showInstallHelp();
+        return;
+    }
     const prompt = installPrompt;
     installPrompt = null;
-    installButton.hidden = true;
-    await prompt.prompt();
+    try {
+        await prompt.prompt();
+        await prompt.userChoice;
+    } catch {
+        showInstallHelp();
+    }
 });
 window.addEventListener('appinstalled', () => {
     installPrompt = null;
-    if (installButton) installButton.hidden = true;
+    if (installDialog?.open) installDialog.close();
+    updateInstallButton();
 });
+installedDisplay.addEventListener?.('change', updateInstallButton);
+window.addEventListener('pageshow', updateInstallButton);
 
 const menuToggle = document.querySelector('[data-site-menu-toggle]');
 const siteMenu = document.querySelector('[data-site-menu]');

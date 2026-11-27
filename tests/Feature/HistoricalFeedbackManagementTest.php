@@ -43,6 +43,7 @@ class HistoricalFeedbackManagementTest extends TestCase
     {
         $record = $this->record();
         $this->actingAs($this->admin())->put(route('admin.historical.feedback.update', $record), ['staff' => 'new-staff', 'recipient' => '', 'rating' => 'Updated'])->assertRedirect();
+        $this->assertDatabaseCount('historical_feedback_profiles', 1);
         $this->assertSame('old-staff', $record->fresh()->raw_payload['staff']);
         $this->assertStringNotContainsString('new-staff', DB::table('historical_feedback_profiles')->value('staff'));
         $this->get('/admin/historical/feedback')->assertSee('new-staff')->assertDontSee('old-recipient');
@@ -50,6 +51,7 @@ class HistoricalFeedbackManagementTest extends TestCase
         $this->get('/admin/historical/feedback')->assertDontSee('new-staff');
         $this->get('/admin/historical/feedback?archived=1')->assertSee('new-staff')->assertSee('Restore');
         $this->put(route('admin.historical.feedback.update', $record), ['staff' => 'other'])->assertSessionHasErrors('record');
+        $this->assertDatabaseCount('historical_feedback_profiles', 1);
         $this->post(route('admin.historical.feedback.restore', $record))->assertRedirect();
         $this->get('/admin/historical/feedback')->assertSee('new-staff');
         $this->assertDatabaseHas('legacy_source_records', ['id' => $record->id]);

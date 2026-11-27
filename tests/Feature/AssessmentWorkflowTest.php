@@ -104,12 +104,12 @@ class AssessmentWorkflowTest extends TestCase
         $person = Person::create(['full_name' => 'Jane Doe']);
         $person->assessments()->create(['intake_code' => '112026-1000-JD', 'status' => 'draft']);
 
-        $this->actingAs($admin)->post(route('admin.assessments.store'), $this->data($person, '2026-11-03') + ['intake_code' => 'forged'])->assertRedirect();
+        $this->actingAs($admin)->post(route('admin.assessments.store'), $this->data($person, '2026-11-03') + ['intake_code' => 'forged', 'followup_confirmed' => '1'])->assertRedirect();
         $first = Assessment::latest('id')->firstOrFail();
         $this->assertSame('112026-1001-JD', $first->intake_code);
-        $this->actingAs($admin)->post(route('admin.assessments.store'), $this->data($person, '2026-11-04'))->assertRedirect();
+        $this->actingAs($admin)->post(route('admin.assessments.store'), $this->data($person, '2026-11-04') + ['followup_confirmed' => '1'])->assertRedirect();
         $this->assertSame('112026-1002-JD', Assessment::latest('id')->firstOrFail()->intake_code);
-        $this->actingAs($admin)->post(route('admin.assessments.store'), $this->data($person, '2026-12-01'))->assertRedirect();
+        $this->actingAs($admin)->post(route('admin.assessments.store'), $this->data($person, '2026-12-01') + ['followup_confirmed' => '1'])->assertRedirect();
         $this->assertSame('122026-1000-JD', Assessment::latest('id')->firstOrFail()->intake_code);
         $this->actingAs($admin)->put(route('admin.assessments.update', $first), $this->data($person, '2026-12-03') + ['intake_code' => 'changed'])->assertRedirect();
         $this->assertSame('112026-1001-JD', $first->fresh()->intake_code);
@@ -123,7 +123,7 @@ class AssessmentWorkflowTest extends TestCase
         $this->actingAs(User::factory()->create())->put(route('admin.settings.intake-code.update'), $settings)->assertForbidden();
         $this->actingAs($admin)->put(route('admin.settings.intake-code.update'), $settings)->assertRedirect();
         $this->actingAs($admin)->post(route('admin.assessments.store'), $this->data($person, '2026-11-10'))->assertRedirect();
-        $this->actingAs($admin)->post(route('admin.assessments.store'), $this->data($person, '2026-12-10'))->assertRedirect();
+        $this->actingAs($admin)->post(route('admin.assessments.store'), $this->data($person, '2026-12-10') + ['followup_confirmed' => '1'])->assertRedirect();
         $this->assertDatabaseHas('assessments', ['intake_code' => 'FH-202611-1500-JD']);
         $this->assertDatabaseHas('assessments', ['intake_code' => 'FH-202612-1501-JD']);
     }

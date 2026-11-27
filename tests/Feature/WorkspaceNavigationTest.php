@@ -32,7 +32,7 @@ class WorkspaceNavigationTest extends TestCase
             ->assertSee('Staff accounts')->assertSee('User guide')->assertDontSee('Historical team')
             ->assertDontSee('Distribution events')->assertDontSee('Stock management')
             ->assertSee('data-admin-mobile-nav open', false)->assertSee('Workspace menu');
-        $this->get(route('user-guide'))->assertOk()->assertSee('Register a person')->assertSee('Staff, roles and permissions')->assertSee('access-admin')->assertSee('Download guide')->assertSee('images/userguideline/loginpage.png', false)->assertSee('images/userguideline/peopleregistrypage.png', false);
+        $this->get(route('user-guide'))->assertOk()->assertSee('Add a recipient')->assertSee('Staff, roles and permissions')->assertSee('access-admin')->assertSee('Download guide')->assertSee('images/userguideline/loginpage.png', false)->assertSee('images/userguideline/peopleregistrypage.png', false);
         $download = $this->get(route('user-guide.download'))->assertOk()->assertHeader('Content-Disposition', 'attachment; filename="fathers-heart-user-guide.html"')->assertSee('data:image/png;base64,', false)->assertSee('Manage inventory');
         $this->assertStringContainsString('no-store', $download->headers->get('Cache-Control'));
         $this->assertSame(6, substr_count($download->getContent(), 'data:image/png;base64,'));

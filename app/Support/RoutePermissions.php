@@ -29,7 +29,7 @@ class RoutePermissions
             if ($name === 'admin.location-options.subcounties') $description .= ' · Also available to staff who can open an assessment or distribution form';
             if ((str_starts_with($name, 'admin.historical.team.') && $name !== 'admin.historical.team.index')
                 || str_starts_with($name, 'admin.registration-requests.')
-                || in_array($name, ['admin.historical.feedback.update', 'admin.historical.feedback.archive', 'admin.historical.feedback.restore', 'admin.permissions.create', 'admin.permissions.store', 'admin.permissions.edit', 'admin.permissions.update', 'admin.permissions.destroy'], true)) {
+                || in_array($name, ['admin.distributions.verify-historical', 'admin.historical.feedback.update', 'admin.historical.feedback.archive', 'admin.historical.feedback.restore', 'admin.permissions.create', 'admin.permissions.store', 'admin.permissions.edit', 'admin.permissions.update', 'admin.permissions.destroy'], true)) {
                 $description .= ' · Super administrators only';
             }
             $result[self::key($name)] = $description;

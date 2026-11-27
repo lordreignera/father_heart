@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\LegacySourceRecord;
 use App\Models\InventoryItem;
 use App\Models\InventoryMovement;
+use App\Models\SecurityAuditLog;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -46,6 +47,9 @@ class DashboardController extends Controller
             'stockByItem' => $user->can('route-admin-inventory-index') ? InventoryMovement::with('item')->selectRaw("inventory_item_id, SUM(CASE WHEN type = 'in' THEN quantity ELSE 0 END) AS received, SUM(CASE WHEN type = 'out' THEN quantity ELSE 0 END) AS issued")
                 ->whereIn('type', ['in', 'out'])->whereBetween('occurred_on', [$start->toDateString(), $end->toDateString()])->groupBy('inventory_item_id')->get() : collect(),
             'importedCount' => $user->can('route-admin-people-index') ? LegacySourceRecord::where('status', 'imported')->count() : null,
+            'securityAuditLogs' => $user->isSuperAdmin()
+                ? SecurityAuditLog::with('user')->latest('created_at')->limit(30)->get()
+                : collect(),
         ]);
     }
 }

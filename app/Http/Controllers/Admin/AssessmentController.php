@@ -51,7 +51,7 @@ class AssessmentController extends Controller
 
     public function show(Assessment $assessment): View
     {
-        $assessment->load(['person', 'district', 'subcounty', 'distributionEvent', 'mediaConsents', 'photos', 'legacySource']);
+        $assessment->load(['person', 'district', 'subcounty', 'distributionEvent', 'mediaConsents', 'photos', 'legacySource', 'legacyVerifier']);
         $legacyPhotos = [];
         if ($assessment->legacySource && config('legacy.media_ready')) {
             $original = $assessment->legacySource->raw_payload;
@@ -65,6 +65,24 @@ class AssessmentController extends Controller
     public function edit(Assessment $assessment): View
     {
         return $this->form($assessment, $assessment->person);
+    }
+
+    public function verifyHistorical(Request $request, Assessment $assessment): RedirectResponse
+    {
+        abort_unless($request->user()->can('route-admin-assessments-show'), 403);
+        abort_unless($assessment->legacySource()->exists(), 404);
+        $data = $request->validate([
+            'review_confirmed' => ['accepted'],
+            'verification_note' => ['required', 'string', 'max:2000'],
+        ]);
+        $updated = Assessment::whereKey($assessment->id)->whereNull('legacy_verified_at')->update([
+            'legacy_verified_at' => now(),
+            'legacy_verified_by' => $request->user()->id,
+            'legacy_verification_note' => $data['verification_note'],
+        ]);
+        if (! $updated) return back()->withErrors(['verification' => 'This historical record was already verified.']);
+
+        return back()->with('status', 'Historical assessment review recorded.');
     }
 
     public function update(Request $request, Assessment $assessment): RedirectResponse
@@ -156,11 +174,23 @@ class AssessmentController extends Controller
                 $consent['document_path'] = $path;
             }
             return DB::transaction(function () use ($assessment, $data, $stored, $request, $consent): Assessment {
+                $person = Person::whereKey($data['person_id'])->lockForUpdate()->firstOrFail();
+                $previousEventId = $assessment?->distribution_event_id;
                 if ($assessment) $assessment->update($data);
                 else {
-                    $person = Person::findOrFail($data['person_id']);
+                    if ($person->assessments()->exists() && ($data['followup_reason'] ?? null) !== 'no_device_received') {
+                        throw ValidationException::withMessages(['followup_confirmed' => 'Another assessment was added. Confirm the follow-up reason and try again.']);
+                    }
                     $data['intake_code'] = app(IntakeCodeGenerator::class)->generate($person, $data['assessed_on'] ?? null);
                     $assessment = Assessment::create($data);
+                }
+                if ($assessment->distribution_event_id && ! $person->distributionEvents()->whereKey($assessment->distribution_event_id)->exists()) {
+                    $person->distributionEvents()->attach($assessment->distribution_event_id);
+                }
+                if ($previousEventId && $previousEventId !== $assessment->distribution_event_id &&
+                    ! $person->assessments()->where('distribution_event_id', $previousEventId)->exists()) {
+                    $oldLink = $person->distributionEvents()->whereKey($previousEventId)->first();
+                    if ($oldLink && ! $oldLink->pivot->assigned_directly) $person->distributionEvents()->detach($previousEventId);
                 }
                 foreach ($stored as $kind => $path) {
                     if ($kind === 'consent') continue;
@@ -177,9 +207,12 @@ class AssessmentController extends Controller
 
     private function form(Assessment $assessment, Person $person): View
     {
+        $linkedEventIds = $person->distributionEvents()->pluck('distribution_events.id');
         return view('admin.assessments.form', [
             'assessment' => $assessment,
             'person' => $person,
+            'existingAssessmentCount' => $assessment->exists ? 0 : $person->assessments()->count(),
+            'preferredEventId' => $linkedEventIds->count() === 1 ? $linkedEventIds->first() : null,
             'districts' => District::where('is_active', true)->orderBy('name')->get(),
             'events' => DistributionEvent::orderByDesc('event_date')->get(),
         ]);
@@ -243,6 +276,14 @@ class AssessmentController extends Controller
 
         $data['causes'] = $data['causes'] ?? [];
         $data['diagnoses'] = $data['diagnoses'] ?? [];
+
+        if (! $assessment) {
+            $hasPreviousAssessment = Person::findOrFail($data['person_id'])->assessments()->exists();
+            if ($hasPreviousAssessment && ! $request->boolean('followup_confirmed')) {
+                throw ValidationException::withMessages(['followup_confirmed' => 'Confirm that this recipient has not received a device before starting a follow-up assessment.']);
+            }
+            $data['followup_reason'] = $hasPreviousAssessment ? 'no_device_received' : null;
+        }
 
         return $data;
     }

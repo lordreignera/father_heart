@@ -186,3 +186,22 @@
 @media (max-width: 520px) {
     .auth-registration .auth-field input, .auth-registration .auth-field select { font-size: 16px; }
 }
+
+/* Neutral sign-in and registration screens match the staff workspace. */
+.fh-auth { --auth-theme: #171717; --auth-theme-hover: #383838; background: #f7f7f7; color: #171717; }
+.fh-auth :focus-visible { outline-color: #171717; }
+.auth-heading .auth-eyebrow, .auth-heading h1, .auth-field label { color: #171717; }
+.auth-heading .auth-intro, .auth-footnote, .auth-back, .auth-registration small { color: #606060; }
+.auth-shell { border-color: #d9d9d9; border-top-color: #171717; box-shadow: 0 2px 8px #0000000b; }
+.auth-brand-mark { box-shadow: 0 3px 12px #00000014; }
+.auth-field input, .auth-registration .auth-field input, .auth-registration .auth-field select { border-color: #d1d1d1; background: #fff; color: #171717; }
+.auth-field input::placeholder { color: #757575; }
+.auth-field input:focus, .auth-registration .auth-field select:focus { border-color: #171717; outline-color: #17171730; }
+.auth-field-heading a, .auth-footnote strong, .auth-back:hover { color: #171717; }
+.auth-input-wrap > svg, .auth-input-wrap > svg:first-child, .auth-password-wrap button { color: #616161; }
+.auth-password-wrap button:hover { color: #171717; background: #f1f1f1; }
+.auth-remember { color: #505050; }
+.auth-remember input { border-color: #aaa; color: #171717; }
+.auth-remember input:focus { --tw-ring-color: #171717; }
+.auth-submit { background: #171717; }
+.auth-submit:hover { background: #383838; }

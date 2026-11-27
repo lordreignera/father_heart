@@ -91,13 +91,13 @@ class RoleAccessManagementTest extends TestCase
         $role->givePermissionTo('route-admin-people-index');
         $this->actingAs($admin)->get(route('admin.permissions.index', ['role' => $role->id]))->assertOk()
             ->assertSee('data-permission-search', false)->assertSee('data-permission-select-all', false)
-            ->assertSee('data-module-name="People"', false)->assertSee('data-module-name="Inventory"', false)
+            ->assertSee('data-module-name="Recipients"', false)->assertSee('data-module-name="Inventory"', false)
             ->assertSee('value="route-admin-people-index" checked', false)
-            ->assertSee('View people list')->assertSee('Delete people')
+            ->assertSee('View recipients list')->assertSee('Delete recipients')
             ->assertSee('Open new assessment form')->assertSee('Save new assessment')
             ->assertDontSee('>route-admin-people-index<', false)->assertDontSee('GET /admin/people');
-        $this->get(route('admin.roles.index', ['q' => 'View people list']))->assertOk()->assertSee('Care')
-            ->assertSee('View people list')->assertDontSee('>route-admin-people-index<', false);
+        $this->get(route('admin.roles.index', ['q' => 'View recipients list']))->assertOk()->assertSee('Care')
+            ->assertSee('View recipients list')->assertDontSee('>route-admin-people-index<', false);
         $this->put(route('admin.roles.permissions.update', $role), ['permissions' => ['route-admin-people-index', 'route-admin-inventory-index']])->assertRedirect();
         $this->assertEqualsCanonicalizing(['route-admin-people-index', 'route-admin-inventory-index'], $role->fresh()->permissions->pluck('name')->all());
     }

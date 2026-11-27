@@ -41,7 +41,7 @@ class AdminDashboardTest extends TestCase
             ->get('/dashboard')
             ->assertOk()
             ->assertSee('Welcome back, Cedar.')
-            ->assertSee('People &amp; registration', false)
+            ->assertSee('Recipients')
             ->assertSee('No legacy records imported yet');
 
         $this->assertTrue($admin->can('access-admin'));

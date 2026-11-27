@@ -22,9 +22,9 @@
             <summary>Workspace menu <span aria-hidden="true">☰</span></summary>
             <nav class="admin-nav" aria-label="Workspace">
                 <a class="{{ request()->routeIs('dashboard') ? 'is-current' : '' }}" href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif><span aria-hidden="true">▦</span> Overview</a>
-                @canany(['route-admin-people-index', 'route-admin-assessments-index', 'route-admin-historical-media', 'route-admin-historical-feedback-index', 'route-admin-testimonies-index'])
-                    <details class="admin-nav-group" @if(request()->routeIs('admin.people.*', 'admin.assessments.*', 'admin.historical.feedback.*', 'admin.testimonies.*') || request()->route('category') === 'media') open @endif><summary><span aria-hidden="true">♙</span> People &amp; care</summary><div class="admin-nav-group-links">
-                        @can('route-admin-people-index')<a class="{{ request()->routeIs('admin.people.*') ? 'is-current' : '' }}" href="{{ route('admin.people.index') }}">People</a>@endcan
+                @can('route-admin-people-index')<a class="{{ request()->routeIs('admin.people.*') ? 'is-current' : '' }}" href="{{ route('admin.people.index') }}" @if(request()->routeIs('admin.people.*')) aria-current="page" @endif><span aria-hidden="true">●</span> Recipients</a>@endcan
+                @canany(['route-admin-assessments-index', 'route-admin-historical-media', 'route-admin-historical-feedback-index', 'route-admin-testimonies-index'])
+                    <details class="admin-nav-group" @if(request()->routeIs('admin.assessments.*', 'admin.historical.feedback.*', 'admin.testimonies.*') || request()->route('category') === 'media') open @endif><summary><span aria-hidden="true">+</span> More care records</summary><div class="admin-nav-group-links">
                         @can('route-admin-assessments-index')<a class="{{ request()->routeIs('admin.assessments.*') ? 'is-current' : '' }}" href="{{ route('admin.assessments.index') }}">Assessments</a>@endcan
                         @can('route-admin-historical-media')<a class="{{ request()->route('category') === 'media' ? 'is-current' : '' }}" href="{{ route('admin.historical.index', 'media') }}">Historical media</a>@endcan
                         @can('route-admin-historical-feedback-index')<a class="{{ request()->routeIs('admin.historical.feedback.*') ? 'is-current' : '' }}" href="{{ route('admin.historical.feedback.index') }}">Historical feedback</a>@endcan
@@ -83,9 +83,9 @@
 
         <div class="admin-main-wrap">
             <header class="admin-topbar">
-                <span class="admin-topbar-title">{{ request()->routeIs('profile.show') ? 'My profile' : 'Ministry overview' }}</span>
+                <span class="admin-topbar-title">{{ $title ?? 'Dashboard' }}</span>
                 <div class="admin-topbar-actions">
-                    <button class="admin-install" type="button" data-install-app hidden>Install app</button>
+                    <button class="admin-install" type="button" data-install-app aria-controls="admin-install-help" hidden>Install app</button>
                     <span class="admin-user-name">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -93,6 +93,15 @@
                     </form>
                 </div>
             </header>
+            <dialog class="admin-dialog admin-install-dialog" id="admin-install-help" data-install-dialog aria-labelledby="admin-install-title">
+                <div class="admin-dialog-head"><div><p class="admin-eyebrow">Phone access</p><h2 id="admin-install-title">Install Father's Heart</h2><p>Open the staff workspace from your home screen.</p></div><button class="admin-dialog-close" type="button" data-dialog-close aria-label="Close installation help">&times;</button></div>
+                <p class="admin-install-connection" data-install-connection hidden></p>
+                <div data-install-ios hidden><h3>iPhone</h3><ol><li>Open this site in Safari.</li><li>Tap <strong>Share</strong>.</li><li>Choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li></ol></div>
+                <div data-install-android hidden><h3>Android</h3><ol><li>Open this site in Chrome.</li><li>Tap the browser menu <strong>⋮</strong>.</li><li>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>, then confirm.</li></ol></div>
+                <div data-install-other hidden><h3>Browser installation</h3><p>Use your browser's Install app or Add to Home Screen option. If it is unavailable, open this site in Safari on iPhone or Chrome on Android.</p></div>
+                <p class="admin-help">An internet connection is needed to view or update staff records.</p>
+                <div class="admin-dialog-actions"><button class="admin-secondary-button" type="button" data-dialog-close>Close</button></div>
+            </dialog>
             <main id="main-content" class="admin-main">
                 {{ $slot }}
             </main>

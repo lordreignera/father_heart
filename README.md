@@ -12,7 +12,7 @@ Laravel application for Father's Heart Mobility Ministry in Uganda. The public w
 - Inventory starts with an explicitly approved opening count per item; stock received and issued is then recorded in a ledger. Legacy inventory snapshots are not assumed to be verified balances.
 - Assessment photos are stored on the private local disk. A recorded consent decision is separate from storing a photo; do not publish images without appropriate consent.
 - New assessment codes are generated on save from the assessment month, a sequence, and the person's initials. Administrators can adjust future-code settings under **Intake settings**; existing codes are preserved.
-- The legacy PHP application and its database have **not** been migrated into this Laravel application.
+- Historical rows from the legacy `fathersheart` database have been preserved in the Laravel `fathersheart2` database. Recipient rows are linked to people, assessments, and distribution events; uncertain locations, ratings, media references, and stock still require staff review before cutover. See [the latest transfer audit](docs/legacy-transfer-audit-2026-11-27.md).
 
 ## Technology
 
@@ -71,9 +71,9 @@ Do not use `composer run setup` without reviewing it first: the standard Laravel
 
 ## Legacy data safety
 
-The old PHP application is kept under `fathersheart1/` for reference only and is excluded from this repository. Its database is `fathersheart`; the new Laravel database is `fathersheart2`. **Never run Laravel migrations against `fathersheart`** or overwrite its tables. Any future transition should begin with a verified backup, schema/data mapping, and a tested import into the new database.
+The old PHP application is kept under `fathersheart1/` for reference only and is excluded from this repository. Its database is `fathersheart`; the new Laravel database is `fathersheart2`. **Never run Laravel migrations against `fathersheart`** or overwrite its tables. The historical import is documented in [the import plan](docs/legacy-import-plan.md) and [the latest transfer audit](docs/legacy-transfer-audit-2026-11-27.md). Future writes and cutover require current verified backups and staff review of unresolved historical data.
 
-Run `php artisan legacy:audit` to count source tables and identify tables shaped like recipient records. It writes a private aggregate report under `storage/app/private/legacy-audits`. The command does not import records or verify backups, and counts may change while the old system is in use. The source contains both MyISAM and InnoDB tables; existing `fathersheart2` application tables use MyISAM. A reviewed backup and transactional migration strategy are required before historical data is copied.
+Run `php artisan legacy:audit` to count source tables and identify tables shaped like recipient records. It writes a private aggregate report under `storage/app/private/legacy-audits`. The command does not import records or verify backups, and counts may change while the old system is in use. The source contains both MyISAM and InnoDB tables; the target tables were converted to InnoDB before the historical import. Other read-only reconciliation commands and their current results are listed in the transfer audit.
 
 Local `.env` files, database dumps, dependencies, and generated build assets are ignored by Git. The original photo archive should be preserved; selected public images used by the website live under `public/images/`.
 
