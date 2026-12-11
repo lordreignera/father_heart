@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <x-slot name="pageTitle">Staff login | Father's Heart Mobility Ministry</x-slot>
+    <x-slot name="pageTitle">Admin login | Father's Heart Mobility Ministry</x-slot>
     <x-slot name="loginStyles">true</x-slot>
 
     <div class="fh-auth">
@@ -9,7 +9,7 @@
                     <img src="{{ asset('images/fathers-heart-logo.png') }}" alt="Father's Heart Mobility Ministry">
                 </a>
                 <span class="auth-eyebrow">Father's Heart account</span>
-                <h1 id="login-title">Welcome back</h1>
+                <h1 id="login-title">welcome</h1>
                 <p class="auth-intro">Sign in to continue to your ministry workspace.</p>
             </header>
 
@@ -67,7 +67,7 @@
                     <p class="auth-footnote">Need an account? <a href="{{ route('staff-registration.create') }}"><strong>Request staff registration</strong></a><br>Need help signing in? Contact your administrator.</p>
                 </div>
             </section>
-            <a class="auth-back" href="{{ route('home') }}">← Back to the ministry website</a>
+            <a class="auth-back" href="{{ route('home') }}">Visit the ministry website →</a>
         </main>
     </div>
 </x-guest-layout>
