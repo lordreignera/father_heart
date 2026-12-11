@@ -8,7 +8,7 @@
                 <a class="auth-brand-mark" href="{{ route('home') }}" aria-label="Father's Heart home">
                     <img src="{{ asset('images/fathers-heart-logo.png') }}" alt="Father's Heart Mobility Ministry">
                 </a>
-                <span class="auth-eyebrow">Father's Heart account</span>
+                <span class="auth-eyebrow">Father's Heart Dashboard</span>
                 <h1 id="login-title">welcome</h1>
                 <p class="auth-intro">Sign in to continue to your ministry workspace.</p>
             </header>

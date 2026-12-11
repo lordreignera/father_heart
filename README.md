@@ -50,13 +50,13 @@ PHP 8.2+, Laravel 12, Jetstream/Livewire, Spatie Laravel Permission, Vite, and M
 
    This creates the canonical `Super Administrator` role and preserves the earlier `super-admin` role as a working alias. Both receive every available permission, as in EBIMS.
 
-   To create Cedar's first administrator account, set `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL`, and a unique `SUPER_ADMIN_PASSWORD` of at least 12 characters in your local `.env`. Do not share or commit the password. Then run:
+   To create the first administrator account, either set `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL`, and a unique `SUPER_ADMIN_PASSWORD` of at least 12 characters in `.env`, or run the seeder interactively and enter the name, email, and hidden password when prompted:
 
    ```powershell
    php artisan db:seed --class=SuperAdminSeeder
    ```
 
-   The account seeder hashes the password and checks the database name before writing. Rerunning it preserves an existing super administrator's name and password; it refuses to promote an unrelated account with the same email. With credentials configured, `php artisan db:seed` also runs this account seeder automatically. Without them, it seeds roles and permissions only. If configuration was cached before adding these values, run `php artisan config:clear` first. Sign in at `/login`; super administrators can open `/dashboard`.
+   The account seeder hashes the password and checks the database name before writing. Set `SUPER_ADMIN_DATABASE` to the exact name of the new Laravel database on servers where it differs from the default. Rerunning the seeder preserves an existing super administrator's name and password; it refuses to promote an unrelated account with the same email. When run through Artisan, `php artisan db:seed` prompts for an initial administrator if credentials are not configured. Clear cached configuration after changing `.env`. Sign in at `/login`; super administrators can open `/dashboard`.
 
 6. Build assets and serve the application:
 

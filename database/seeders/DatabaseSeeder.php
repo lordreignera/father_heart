@@ -16,9 +16,9 @@ class DatabaseSeeder extends Seeder
         $this->call(TherapyDisabilityOptionsSeeder::class);
         $this->call(TherapyMusicOptionsSeeder::class);
 
-        // Like EBIMS, a configured first account is created during normal seeding.
-        // An unconfigured installation still gets roles, but no default password.
-        if (filled(config('admin.email')) || filled(config('admin.password'))) {
+        // Seed interactively when run from Artisan, or use credentials supplied in .env.
+        // Programmatic non-interactive runs without credentials only seed application data.
+        if (filled(config('admin.email')) || filled(config('admin.password')) || $this->command) {
             $this->call(SuperAdminSeeder::class);
         }
     }
